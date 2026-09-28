@@ -1,0 +1,51 @@
+#pragma once
+
+#include <cstdint>
+
+// flags do registrador de status
+enum FLAGS6502{
+    C = (1 << 0), // carry bit
+    Z = (1 << 1), // zero
+    I = (1 << 2), // interrupt disable
+    D = (1 << 3), // decimal mode
+    B = (1 << 4), // break
+    U = (1 << 5), // unused
+    V = (1 << 6), // overflow
+    N = (1 << 7)  // negative
+};
+
+class Bus;
+
+class CPU6502{
+public:
+    // construtor
+    CPU6502();
+    // destrutor
+    ~CPU6502();
+
+    // registrador Acumulador
+    uint8_t a = 0x00;
+    // registrador de índice x
+    uint8_t x = 0x00;
+    // registrador de índice y
+    uint8_t y = 0x00;
+    // ponteiro da pilha
+    uint8_t stkp = 0xFD;
+    // program counter
+    uint16_t pc = 0x0000;
+    // registrador de status
+    uint8_t status = 0x00;
+
+    uint8_t getFlag(FLAGS6502 f) const;
+    void setFlag(FLAGS6502 f, bool v);
+
+    void connectBus(Bus *bus);
+
+    void reset();
+    void clock();
+
+private:
+    Bus *m_bus = nullptr;
+    uint8_t read(uint16_t addr);
+    void write(uint16_t addr, uint8_t data);
+};

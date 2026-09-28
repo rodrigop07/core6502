@@ -1,0 +1,65 @@
+#include "CPU6502.hpp"
+#include "Bus.hpp"
+
+CPU6502::CPU6502(){
+    // registrador Acumulador
+    uint8_t a = 0x00;
+    // registrador de índice x
+    uint8_t x = 0x00;
+    // registrador de índice y
+    uint8_t y = 0x00;
+    // ponteiro da pilha
+    uint8_t stkp = 0xFD;
+    // program counter
+    uint16_t pc = 0x0000;
+    // registrador de status
+    uint8_t status = 0x00;
+}
+
+CPU6502::~CPU6502(){
+
+}
+
+uint8_t CPU6502::getFlag(FLAGS6502 f) const{
+    return ((status & f) > 0) ? 1 : 0;
+}
+
+void CPU6502::setFlag(FLAGS6502 f, bool v){
+    if(v)
+        status |= f;
+    else
+        status &= ~f;
+}
+
+void CPU6502::reset(){
+    // registrador Acumulador
+    a = 0x00;
+    // registrador de índice x
+    x = 0x00;
+    // registrador de índice y
+    y = 0x00;
+    // ponteiro da pilha
+    stkp = 0xFD;
+    // program counter
+    pc = 0x0000;
+    // registrador de status
+    status = 0x00;
+
+    setFlag(U, true);
+
+    uint16_t lo = read(0xFFFC);
+    uint16_t hi = read(0xFFFF);
+    pc = (hi << 8) | lo;
+}
+
+void CPU6502::connectBus(Bus *bus){
+    CPU6502::m_bus = bus;
+}
+
+uint8_t CPU6502::read(uint16_t addr){
+    return CPU6502::m_bus->cpuRead(addr);
+}
+
+void CPU6502::write(uint16_t addr, uint8_t data){
+    CPU6502::m_bus->cpuWrite(addr, data);
+}
