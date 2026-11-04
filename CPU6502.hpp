@@ -44,8 +44,19 @@ public:
     void reset();
     void clock();
 
+    uint8_t IMP();
+    uint8_t IMM();
+    uint8_t ZP0();
+
 private:
     Bus *m_bus = nullptr;
     uint8_t read(uint16_t addr);
     void write(uint16_t addr, uint8_t data);
+
+    // guarda o endereço de memória calculado por algum modo
+    uint16_t addr_abs = 0x0000;
+    // usado para saltos relativos
+    uint16_t addr_rel = 0x0000;
+    // guarda o dado para ser usado pela instrução
+    uint8_t fetched = 0x0000;
 };

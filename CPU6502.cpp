@@ -48,7 +48,7 @@ void CPU6502::reset(){
     setFlag(U, true);
 
     uint16_t lo = read(0xFFFC);
-    uint16_t hi = read(0xFFFF);
+    uint16_t hi = read(0xFFFD);
     pc = (hi << 8) | lo;
 }
 
@@ -62,4 +62,20 @@ uint8_t CPU6502::read(uint16_t addr){
 
 void CPU6502::write(uint16_t addr, uint8_t data){
     CPU6502::m_bus->cpuWrite(addr, data);
+}
+
+uint8_t CPU6502::IMP(){
+    fetched = a;
+    return 0;
+}
+
+uint8_t CPU6502::IMM(){
+    addr_abs = pc++;
+    return 0;
+}
+
+uint8_t CPU6502::ZP0(){
+    addr_abs = read(pc++);
+    addr_abs &= 0x00FF;
+    return 0;
 }
