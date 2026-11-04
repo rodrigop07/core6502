@@ -47,6 +47,11 @@ public:
     uint8_t IMP();
     uint8_t IMM();
     uint8_t ZP0();
+    uint8_t ZPX();
+    uint8_t ZPY();
+    uint8_t ABS();
+    uint8_t ABX();
+    uint8_t ABY();
 
 private:
     Bus *m_bus = nullptr;

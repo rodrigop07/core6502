@@ -79,3 +79,42 @@ uint8_t CPU6502::ZP0(){
     addr_abs &= 0x00FF;
     return 0;
 }
+
+uint8_t CPU6502::ZPX(){
+    addr_abs = (read(pc++) + x) & 0x00FF;
+    return 0;
+}
+
+uint8_t CPU6502::ZPY(){
+    addr_abs = (read(pc++) + y) & 0x00FF;
+    return 0;
+}
+
+uint8_t CPU6502::ABS(){
+    uint16_t lo = read(pc++);
+    uint16_t hi = read(pc++);
+    addr_abs = (hi << 8) | lo;
+    return 0;
+}
+
+uint8_t CPU6502::ABX(){
+    uint16_t lo = read(pc++);
+    uint16_t hi = read(pc++);
+    addr_abs = ((hi << 8) | lo) + x;
+
+    // verifica se houve cruzamento de página
+    if((addr_abs & 0xFF00) != (hi << 8))
+        return 1;
+    return 0;
+}
+
+uint8_t CPU6502::ABY(){
+    uint16_t lo = read(pc++);
+    uint16_t hi = read(pc++);
+    addr_abs = ((hi << 8) | lo) + y;
+
+    // verifica se houve cruzamento de página
+    if((addr_abs & 0xFF00) != (hi << 8))
+        return 1;
+    return 0;
+}
