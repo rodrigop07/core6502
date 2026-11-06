@@ -162,3 +162,29 @@ uint8_t CPU6502::IZY(){
         return 1;
     return 0;
 }
+
+uint8_t CPU6502::fetch(){
+    if(!(lookup[opcode].addrmode == &CPU6502::IMP))
+        fetched = read(addr_abs);
+    return fetched;
+}
+
+uint8_t CPU6502::NOP(){
+    return 0;
+}
+
+uint8_t CPU6502::LDA(){
+    // busca o dado na memória apontado por addr_abs
+    fetch();
+    a = fetched;
+
+    // atualiza as flags de com o valor de a
+    setFlag(Z, a == 0x00);
+    setFlag(N, a & 0x80);
+
+    return 1;
+}
+
+uint8_t CPU6502::XXX(){
+    return 0;
+}

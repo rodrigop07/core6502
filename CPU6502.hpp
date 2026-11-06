@@ -1,6 +1,8 @@
 #pragma once
 
 #include <cstdint>
+#include <string>
+#include <vector>
 
 // flags do registrador de status
 enum FLAGS6502{
@@ -17,6 +19,28 @@ enum FLAGS6502{
 class Bus;
 
 class CPU6502{
+private:
+    Bus *m_bus = nullptr;
+    uint8_t read(uint16_t addr);
+    void write(uint16_t addr, uint8_t data);
+
+    // guarda o endereço de memória calculado por algum modo
+    uint16_t addr_abs = 0x0000;
+    // usado para saltos relativos
+    uint16_t addr_rel = 0x0000;
+    // guarda o dado para ser usado pela instrução
+    uint8_t fetched = 0x0000;
+    // código da instrução atual
+    uint8_t opcode = 0x00;
+    // ciclos de clock da instrução atual
+    uint8_t cycles = 0;
+    uint8_t fetch();
+
+    // instruções disponíveis no 6502
+    uint8_t NOP();
+    uint8_t LDA();
+    uint8_t XXX();
+
 public:
     // construtor
     CPU6502();
@@ -57,15 +81,13 @@ public:
     uint8_t IZX();
     uint8_t IZY();
 
-private:
-    Bus *m_bus = nullptr;
-    uint8_t read(uint16_t addr);
-    void write(uint16_t addr, uint8_t data);
+    struct INSTRUCTION{
+        std::string name;
+        uint8_t (CPU6502::*operate)(void) = nullptr;
+        uint8_t (CPU6502::*addrmode)(void) = nullptr;
+        uint8_t cycles = 0;
+    };
 
-    // guarda o endereço de memória calculado por algum modo
-    uint16_t addr_abs = 0x0000;
-    // usado para saltos relativos
-    uint16_t addr_rel = 0x0000;
-    // guarda o dado para ser usado pela instrução
-    uint8_t fetched = 0x0000;
+    std::vector<INSTRUCTION> lookup;
+
 };
