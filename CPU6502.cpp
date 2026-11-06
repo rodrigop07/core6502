@@ -64,6 +64,8 @@ void CPU6502::write(uint16_t addr, uint8_t data){
     CPU6502::m_bus->cpuWrite(addr, data);
 }
 
+// modos de enderaçamento do 6502
+
 uint8_t CPU6502::IMP(){
     fetched = a;
     return 0;
@@ -111,6 +113,48 @@ uint8_t CPU6502::ABX(){
 uint8_t CPU6502::ABY(){
     uint16_t lo = read(pc++);
     uint16_t hi = read(pc++);
+    addr_abs = ((hi << 8) | lo) + y;
+
+    // verifica se houve cruzamento de página
+    if((addr_abs & 0xFF00) != (hi << 8))
+        return 1;
+    return 0;
+}
+
+uint8_t CPU6502::REL(){
+    addr_rel = read(pc++);
+    // verifica se é um número negativo
+    if(addr_rel & 0x80)
+        addr_rel |= 0xFF00;
+    return 0;
+}
+
+uint8_t CPU6502::IND(){
+    uint16_t ptr_lo = read(pc++);
+    uint16_t ptr_hi = read(pc++);
+    uint16_t ptr = (ptr_hi << 8) | ptr_lo;
+
+    if(ptr_lo == 0x00FF){
+        // reproduz o bug de hardware do 6502
+        addr_abs = (read(ptr & 0xFF00) << 8) | read(ptr);
+    }else{
+        addr_abs = (read(ptr + 1) << 8) | read(ptr);
+    }
+    return 0;
+}
+
+uint8_t CPU6502::IZX(){
+    uint16_t t = read(pc++);
+    uint16_t lo = read((uint16_t)(t + (uint16_t)x) & 0x00FF);
+    uint16_t hi = read((uint16_t)(t + (uint16_t)x + 1) & 0x00FF);
+    addr_abs = (hi << 8) | lo;
+    return 0;
+}
+
+uint8_t CPU6502::IZY(){
+    uint16_t t = read(pc++);
+    uint16_t lo = read(t & 0x00FF);
+    uint16_t hi = read((t + 1) & 0x00FF);
     addr_abs = ((hi << 8) | lo) + y;
 
     // verifica se houve cruzamento de página
