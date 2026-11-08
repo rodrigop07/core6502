@@ -39,6 +39,7 @@ private:
     // instruções disponíveis no 6502
     uint8_t NOP();
     uint8_t LDA();
+    uint8_t STA();
     uint8_t XXX();
 
 public:
@@ -67,18 +68,31 @@ public:
 
     void reset();
     void clock();
+    bool complete() const {return cycles == 0;}
 
+    // modo implícito
     uint8_t IMP();
+    // modo imediato
     uint8_t IMM();
+    // modo página zero
     uint8_t ZP0();
+    // modo página 0 indexado com x
     uint8_t ZPX();
+    // modo página 0 indexado com y
     uint8_t ZPY();
+    // modo absoluto
     uint8_t ABS();
+    // modo absoluto indexado com x
     uint8_t ABX();
+    // modo absoluto indexado com y
     uint8_t ABY();
+    // modo relativo
     uint8_t REL();
+    // modo indireto
     uint8_t IND();
+    // modo indireto indexado com x
     uint8_t IZX();
+    // modo indireto indexado com y
     uint8_t IZY();
 
     struct INSTRUCTION{

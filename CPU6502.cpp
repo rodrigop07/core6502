@@ -14,6 +14,25 @@ CPU6502::CPU6502(){
     uint16_t pc = 0x0000;
     // registrador de status
     uint8_t status = 0x00;
+
+    lookup.resize(256, { "???", &CPU6502::XXX, &CPU6502::IMP, 2 });
+
+    // NOP
+    lookup[0xEA] = { "NOP", &CPU6502::NOP, &CPU6502::IMP, 2 };
+    
+    // LDA
+    lookup[0xA9] = { "LDA", &CPU6502::LDA, &CPU6502::IMM, 2 };
+    lookup[0xA5] = { "LDA", &CPU6502::LDA, &CPU6502::ZP0, 3 };
+    lookup[0xAD] = { "LDA", &CPU6502::LDA, &CPU6502::ABS, 4 };
+
+    // STA
+    lookup[0x85] = { "STA", &CPU6502::STA, &CPU6502::ZP0, 3 };
+    lookup[0x95] = { "STA", &CPU6502::STA, &CPU6502::ZPX, 4 };
+    lookup[0x95] = { "STA", &CPU6502::STA, &CPU6502::ABS, 4 };
+    lookup[0x95] = { "STA", &CPU6502::STA, &CPU6502::ABX, 5 };
+    lookup[0x95] = { "STA", &CPU6502::STA, &CPU6502::ABY, 5 };
+    lookup[0x95] = { "STA", &CPU6502::STA, &CPU6502::IZX, 6 };
+    lookup[0x95] = { "STA", &CPU6502::STA, &CPU6502::IZY, 6 };
 }
 
 CPU6502::~CPU6502(){
@@ -50,6 +69,7 @@ void CPU6502::reset(){
     uint16_t lo = read(0xFFFC);
     uint16_t hi = read(0xFFFD);
     pc = (hi << 8) | lo;
+    cycles = 8;
 }
 
 void CPU6502::connectBus(Bus *bus){
@@ -62,6 +82,31 @@ uint8_t CPU6502::read(uint16_t addr){
 
 void CPU6502::write(uint16_t addr, uint8_t data){
     CPU6502::m_bus->cpuWrite(addr, data);
+}
+
+void CPU6502::clock(){
+    if(cycles == 0){
+        // lê o opcode apontado por PC e avança
+        opcode = read(pc++);
+
+        setFlag(U, true);
+
+        // pega a contagem de ciclos para esse opcode
+        cycles = lookup[opcode].cycles;
+
+        // executa o modo de endereçamento
+        uint8_t add_cycle1 = (this->*lookup[opcode].addrmode)();
+
+        // executa a instrução
+        uint8_t add_cycle2 = (this->*lookup[opcode].operate)();
+
+        // adiciona ciclo extra se ambos permitirem
+        cycles += (add_cycle1 & add_cycle2);
+
+        setFlag(U, true);
+    }
+
+    cycles--;
 }
 
 // modos de enderaçamento do 6502
@@ -183,6 +228,11 @@ uint8_t CPU6502::LDA(){
     setFlag(N, a & 0x80);
 
     return 1;
+}
+
+uint8_t CPU6502::STA(){
+    write(addr_abs, a);
+    return 0;
 }
 
 uint8_t CPU6502::XXX(){
