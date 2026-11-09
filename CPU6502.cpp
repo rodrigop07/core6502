@@ -52,6 +52,11 @@ CPU6502::CPU6502(){
     lookup[0xB4] = { "LDY", &CPU6502::LDY, &CPU6502::ZPX, 4 };
     lookup[0xAC] = { "LDY", &CPU6502::LDY, &CPU6502::ABS, 4 };
     lookup[0xBC] = { "LDY", &CPU6502::LDY, &CPU6502::ABX, 4 };
+
+    // STY
+    lookup[0x84] = { "STY", &CPU6502::STY, &CPU6502::ZP0, 3 };
+    lookup[0x94] = { "STY", &CPU6502::STY, &CPU6502::ZPX, 4 };
+    lookup[0x8C] = { "STY", &CPU6502::STY, &CPU6502::ABS, 4 };
 }
 
 CPU6502::~CPU6502(){
@@ -273,6 +278,11 @@ uint8_t CPU6502::LDY(){
     setFlag(Z, y == 0x00);
     setFlag(N, y & 0x80);
     return 1;
+}
+
+uint8_t CPU6502::STY(){
+    write(addr_abs, y);
+    return 0;
 }
 
 uint8_t CPU6502::XXX(){

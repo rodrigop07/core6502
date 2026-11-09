@@ -43,6 +43,7 @@ private:
     uint8_t LDX();
     uint8_t STX();
     uint8_t LDY();
+    uint8_t STY();
     uint8_t XXX();
 
 public:
