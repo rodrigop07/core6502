@@ -28,11 +28,11 @@ CPU6502::CPU6502(){
     // STA
     lookup[0x85] = { "STA", &CPU6502::STA, &CPU6502::ZP0, 3 };
     lookup[0x95] = { "STA", &CPU6502::STA, &CPU6502::ZPX, 4 };
-    lookup[0x95] = { "STA", &CPU6502::STA, &CPU6502::ABS, 4 };
-    lookup[0x95] = { "STA", &CPU6502::STA, &CPU6502::ABX, 5 };
-    lookup[0x95] = { "STA", &CPU6502::STA, &CPU6502::ABY, 5 };
-    lookup[0x95] = { "STA", &CPU6502::STA, &CPU6502::IZX, 6 };
-    lookup[0x95] = { "STA", &CPU6502::STA, &CPU6502::IZY, 6 };
+    lookup[0x8D] = { "STA", &CPU6502::STA, &CPU6502::ABS, 4 };
+    lookup[0x9D] = { "STA", &CPU6502::STA, &CPU6502::ABX, 5 };
+    lookup[0x99] = { "STA", &CPU6502::STA, &CPU6502::ABY, 5 };
+    lookup[0x81] = { "STA", &CPU6502::STA, &CPU6502::IZX, 6 };
+    lookup[0x91] = { "STA", &CPU6502::STA, &CPU6502::IZY, 6 };
 
     // LDX
     lookup[0xA2] = { "LDX", &CPU6502::LDX, &CPU6502::IMM, 2 };
@@ -40,6 +40,11 @@ CPU6502::CPU6502(){
     lookup[0xB6] = { "LDX", &CPU6502::LDX, &CPU6502::ZPY, 4 };
     lookup[0xAE] = { "LDX", &CPU6502::LDX, &CPU6502::ABS, 4 };
     lookup[0xBE] = { "LDX", &CPU6502::LDX, &CPU6502::ABY, 4 };
+
+    // STX
+    lookup[0x86] = { "STX", &CPU6502::STX, &CPU6502::ZP0, 3 };
+    lookup[0x96] = { "STX", &CPU6502::STX, &CPU6502::ZPY, 4 };
+    lookup[0x8E] = { "STX", &CPU6502::STX, &CPU6502::ABS, 4 };
 }
 
 CPU6502::~CPU6502(){
@@ -248,6 +253,11 @@ uint8_t CPU6502::LDX(){
     setFlag(Z, x == 0x00);
     setFlag(N, x & 0x80);
     return 1;
+}
+
+uint8_t CPU6502::STX(){
+    write(addr_abs, x);
+    return 0;
 }
 
 uint8_t CPU6502::XXX(){

@@ -41,6 +41,7 @@ private:
     uint8_t LDA();
     uint8_t STA();
     uint8_t LDX();
+    uint8_t STX();
     uint8_t XXX();
 
 public:
