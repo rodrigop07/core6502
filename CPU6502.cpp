@@ -23,7 +23,12 @@ CPU6502::CPU6502(){
     // LDA
     lookup[0xA9] = { "LDA", &CPU6502::LDA, &CPU6502::IMM, 2 };
     lookup[0xA5] = { "LDA", &CPU6502::LDA, &CPU6502::ZP0, 3 };
+    lookup[0xB5] = { "LDA", &CPU6502::LDA, &CPU6502::ZPX, 4 };
     lookup[0xAD] = { "LDA", &CPU6502::LDA, &CPU6502::ABS, 4 };
+    lookup[0xBD] = { "LDA", &CPU6502::LDA, &CPU6502::ABX, 4 };
+    lookup[0xB9] = { "LDA", &CPU6502::LDA, &CPU6502::ABY, 4 };
+    lookup[0xA1] = { "LDA", &CPU6502::LDA, &CPU6502::IZX, 6 };
+    lookup[0xB1] = { "LDA", &CPU6502::LDA, &CPU6502::IZY, 5 };
 
     // STA
     lookup[0x85] = { "STA", &CPU6502::STA, &CPU6502::ZP0, 3 };
@@ -57,6 +62,24 @@ CPU6502::CPU6502(){
     lookup[0x84] = { "STY", &CPU6502::STY, &CPU6502::ZP0, 3 };
     lookup[0x94] = { "STY", &CPU6502::STY, &CPU6502::ZPX, 4 };
     lookup[0x8C] = { "STY", &CPU6502::STY, &CPU6502::ABS, 4 };
+
+    // TAX
+    lookup[0xAA] = { "TAX", &CPU6502::TAX, &CPU6502::IMP, 2 };
+
+    // TXA
+    lookup[0x8A] = { "TXA", &CPU6502::TXA, &CPU6502::IMP, 2 };
+
+    // TAY
+    lookup[0xA8] = { "TAY", &CPU6502::TAY, &CPU6502::IMP, 2 };
+
+    // TYA
+    lookup[0x98] = { "TYA", &CPU6502::TYA, &CPU6502::IMP, 2 };
+
+    // TSX
+    lookup[0xBA] = { "TSX", &CPU6502::TSX, &CPU6502::IMP, 2 };
+
+    // TXS
+    lookup[0x9A] = { "TXS", &CPU6502::TXS, &CPU6502::IMP, 2 };
 }
 
 CPU6502::~CPU6502(){
@@ -282,6 +305,46 @@ uint8_t CPU6502::LDY(){
 
 uint8_t CPU6502::STY(){
     write(addr_abs, y);
+    return 0;
+}
+
+uint8_t CPU6502::TAX(){
+    x = a;
+    setFlag(Z, x == 0x00);
+    setFlag(N, x & 0x80);
+    return 0;
+}
+
+uint8_t CPU6502::TXA(){
+    a = x;
+    setFlag(Z, a == 0x00);
+    setFlag(N, a & 0x80);
+    return 0;
+}
+
+uint8_t CPU6502::TAY(){
+    y = a;
+    setFlag(Z, y == 0x00);
+    setFlag(N, y & 0x80);
+    return 0;
+}
+
+uint8_t CPU6502::TYA(){
+    a = y;
+    setFlag(Z, a == 0x00);
+    setFlag(N, a & 0x80);
+    return 0;
+}
+
+uint8_t CPU6502::TSX(){
+    x = stkp;
+    setFlag(Z, x == 0x00);
+    setFlag(N, x & 0x80);
+    return 0;
+}
+
+uint8_t CPU6502::TXS(){
+    stkp = x;
     return 0;
 }
 
