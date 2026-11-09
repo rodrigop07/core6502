@@ -95,6 +95,9 @@ CPU6502::CPU6502(){
 
     // BNE
     lookup[0xD0] = { "BNE", &CPU6502::BNE, &CPU6502::REL, 2 };
+
+    // BEQ
+    lookup[0xF0] = { "BEQ", &CPU6502::BEQ, &CPU6502::REL, 2 };
 }
 
 CPU6502::~CPU6502(){
@@ -397,7 +400,7 @@ uint8_t CPU6502::BNE(){
         cycles++;
 
         // calcula o novo endereço
-        pc = pc + addr_rel;
+        addr_abs = pc + addr_rel;
 
         // verifica se houve salto de página
         if((addr_abs & 0xFF00) != (pc & 0xFF00)){
@@ -405,6 +408,21 @@ uint8_t CPU6502::BNE(){
         }
 
         // vai para o novo endereço
+        pc = addr_abs;
+    }
+
+    return 0;
+}
+
+uint8_t CPU6502::BEQ(){
+    if(getFlag(Z) == 1){
+        cycles++;
+        addr_abs = pc + addr_rel;
+
+        if((addr_abs & 0xFF00) != (pc & 0xFF00)){
+            cycles++;
+        }
+
         pc = addr_abs;
     }
 
