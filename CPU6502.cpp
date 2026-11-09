@@ -92,6 +92,9 @@ CPU6502::CPU6502(){
 
     // DEY
     lookup[0x88] = { "DEY", &CPU6502::DEY, &CPU6502::IMP, 2 };
+
+    // BNE
+    lookup[0xD0] = { "BNE", &CPU6502::BNE, &CPU6502::REL, 2 };
 }
 
 CPU6502::~CPU6502(){
@@ -371,6 +374,7 @@ uint8_t CPU6502::DEX(){
     x--;
     setFlag(Z, x == 0x00);
     setFlag(N, x & 0x80);
+    return 0;
 }
 
 uint8_t CPU6502::INY(){
@@ -384,6 +388,26 @@ uint8_t CPU6502::DEY(){
     y--;
     setFlag(Z, y == 0x00);
     setFlag(N, y & 0x80);
+    return 0;
+}
+
+uint8_t CPU6502::BNE(){
+    if(getFlag(Z) == 0){
+        // +1 ciclo por ter entrado na branch
+        cycles++;
+
+        // calcula o novo endereço
+        pc = pc + addr_rel;
+
+        // verifica se houve salto de página
+        if((addr_abs & 0xFF00) != (pc & 0xFF00)){
+            cycles++;
+        }
+
+        // vai para o novo endereço
+        pc = addr_abs;
+    }
+
     return 0;
 }
 
