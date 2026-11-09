@@ -80,6 +80,18 @@ CPU6502::CPU6502(){
 
     // TXS
     lookup[0x9A] = { "TXS", &CPU6502::TXS, &CPU6502::IMP, 2 };
+
+    // INX
+    lookup[0xE8] = { "INX", &CPU6502::INX, &CPU6502::IMP, 2 };
+
+    // DEX
+    lookup[0xCA] = { "DEX", &CPU6502::DEX, &CPU6502::IMP, 2 };
+
+    // INY
+    lookup[0xC8] = { "INY", &CPU6502::INY, &CPU6502::IMP, 2 };
+
+    // DEY
+    lookup[0x88] = { "DEY", &CPU6502::DEY, &CPU6502::IMP, 2 };
 }
 
 CPU6502::~CPU6502(){
@@ -345,6 +357,33 @@ uint8_t CPU6502::TSX(){
 
 uint8_t CPU6502::TXS(){
     stkp = x;
+    return 0;
+}
+
+uint8_t CPU6502::INX(){
+    x++;
+    setFlag(Z, x == 0x00);
+    setFlag(N, x & 0x80);
+    return 0;
+}
+
+uint8_t CPU6502::DEX(){
+    x--;
+    setFlag(Z, x == 0x00);
+    setFlag(N, x & 0x80);
+}
+
+uint8_t CPU6502::INY(){
+    y++;
+    setFlag(Z, y == 0x00);
+    setFlag(N, y & 0x80);
+    return 0;
+}
+
+uint8_t CPU6502::DEY(){
+    y--;
+    setFlag(Z, y == 0x00);
+    setFlag(N, y & 0x80);
     return 0;
 }
 
