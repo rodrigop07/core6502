@@ -56,6 +56,7 @@ private:
     uint8_t DEY();
     uint8_t BNE();
     uint8_t BEQ();
+    uint8_t BCC();
     uint8_t XXX();
 
 public:

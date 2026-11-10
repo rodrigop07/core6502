@@ -98,6 +98,9 @@ CPU6502::CPU6502(){
 
     // BEQ
     lookup[0xF0] = { "BEQ", &CPU6502::BEQ, &CPU6502::REL, 2 };
+
+    // BCC
+    lookup[0x90] = { "BCC", &CPU6502::BCC, &CPU6502::REL, 2 };
 }
 
 CPU6502::~CPU6502(){
@@ -416,6 +419,21 @@ uint8_t CPU6502::BNE(){
 
 uint8_t CPU6502::BEQ(){
     if(getFlag(Z) == 1){
+        cycles++;
+        addr_abs = pc + addr_rel;
+
+        if((addr_abs & 0xFF00) != (pc & 0xFF00)){
+            cycles++;
+        }
+
+        pc = addr_abs;
+    }
+
+    return 0;
+}
+
+uint8_t CPU6502::BCC(){
+    if(getFlag(C) == 0){
         cycles++;
         addr_abs = pc + addr_rel;
 
