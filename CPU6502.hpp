@@ -57,6 +57,7 @@ private:
     uint8_t BNE();
     uint8_t BEQ();
     uint8_t BCC();
+    uint8_t BCS();
     uint8_t XXX();
 
 public:
