@@ -107,6 +107,9 @@ CPU6502::CPU6502(){
 
     // BPL
     lookup[0x10] = { "BPL", &CPU6502::BPL, &CPU6502::REL, 2 };
+
+    // BMI
+    lookup[0x30] = { "BMI", &CPU6502::BMI, &CPU6502::REL, 2 };
 }
 
 CPU6502::~CPU6502(){
@@ -474,6 +477,21 @@ uint8_t CPU6502::BPL(){
         addr_abs = pc + addr_rel;
 
         if((pc & 0xFF00) != (addr_abs & 0xFF00)){
+            cycles++;
+        }
+
+        pc = addr_abs;
+    }
+
+    return 0;
+}
+
+uint8_t CPU6502::BMI(){
+    if(getFlag(N) == 1){
+        cycles++;
+        addr_abs = pc + addr_rel;
+
+        if((addr_abs & 0xFF00) != (pc != 0xFF00)){
             cycles++;
         }
 
