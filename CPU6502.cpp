@@ -113,6 +113,9 @@ CPU6502::CPU6502(){
 
     // BVC
     lookup[0x50] = { "BVC", &CPU6502::BVC, &CPU6502::REL, 2 };
+
+    // BVS
+    lookup[0x70] = { "BVS", &CPU6502::BVS, &CPU6502::REL, 2 };
 }
 
 CPU6502::~CPU6502(){
@@ -515,6 +518,21 @@ uint8_t CPU6502::BVC(){
 
         pc = addr_abs;
     }
+    return 0;
+}
+
+uint8_t CPU6502::BVS(){
+    if(getFlag(V) == 1){
+        cycles++;
+        addr_abs = pc + addr_rel;
+
+        if((pc & 0xFF00) != (addr_abs & 0xFF00)){
+            cycles++;
+        }
+
+        pc = addr_abs;
+    }
+
     return 0;
 }
 
