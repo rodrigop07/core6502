@@ -110,6 +110,9 @@ CPU6502::CPU6502(){
 
     // BMI
     lookup[0x30] = { "BMI", &CPU6502::BMI, &CPU6502::REL, 2 };
+
+    // BVC
+    lookup[0x50] = { "BVC", &CPU6502::BVC, &CPU6502::REL, 2 };
 }
 
 CPU6502::~CPU6502(){
@@ -498,6 +501,20 @@ uint8_t CPU6502::BMI(){
         pc = addr_abs;
     }
 
+    return 0;
+}
+
+uint8_t CPU6502::BVC(){
+    if(getFlag(V) == 0){
+        cycles++;
+        addr_abs = pc + addr_rel;
+
+        if((addr_abs & 0xFF00) != (pc & 0xFF00)){
+            cycles++;
+        }
+
+        pc = addr_abs;
+    }
     return 0;
 }
 
