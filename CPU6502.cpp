@@ -116,6 +116,9 @@ CPU6502::CPU6502(){
 
     // BVS
     lookup[0x70] = { "BVS", &CPU6502::BVS, &CPU6502::REL, 2 };
+
+    // CLC
+    lookup[0x18] = { "CLC", &CPU6502::CLC, &CPU6502::IMP, 2 };
 }
 
 CPU6502::~CPU6502(){
@@ -497,7 +500,7 @@ uint8_t CPU6502::BMI(){
         cycles++;
         addr_abs = pc + addr_rel;
 
-        if((addr_abs & 0xFF00) != (pc != 0xFF00)){
+        if((addr_abs & 0xFF00) != (pc & 0xFF00)){
             cycles++;
         }
 
@@ -533,6 +536,11 @@ uint8_t CPU6502::BVS(){
         pc = addr_abs;
     }
 
+    return 0;
+}
+
+uint8_t CPU6502::CLC(){
+    setFlag(C, false);
     return 0;
 }
 

@@ -62,6 +62,7 @@ private:
     uint8_t BMI();
     uint8_t BVC();
     uint8_t BVS();
+    uint8_t CLC();
     uint8_t XXX();
 
 public:
