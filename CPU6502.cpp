@@ -125,6 +125,9 @@ CPU6502::CPU6502(){
 
     // CLI
     lookup[0x58] = { "CLI", &CPU6502::CLI, &CPU6502::IMP, 2 };
+
+    // SEI
+    lookup[0x78] = { "SEI", &CPU6502::SEI, &CPU6502::IMP, 2 };
 }
 
 CPU6502::~CPU6502(){
@@ -557,6 +560,11 @@ uint8_t CPU6502::SEC(){
 
 uint8_t CPU6502::CLI(){
     setFlag(I, false);
+    return 0;
+}
+
+uint8_t CPU6502::SEI(){
+    setFlag(I, true);
     return 0;
 }
 
