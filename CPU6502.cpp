@@ -119,6 +119,9 @@ CPU6502::CPU6502(){
 
     // CLC
     lookup[0x18] = { "CLC", &CPU6502::CLC, &CPU6502::IMP, 2 };
+
+    // SEC
+    lookup[0x38] = { "SEC", &CPU6502::SEC, &CPU6502::IMP, 2 };
 }
 
 CPU6502::~CPU6502(){
@@ -541,6 +544,11 @@ uint8_t CPU6502::BVS(){
 
 uint8_t CPU6502::CLC(){
     setFlag(C, false);
+    return 0;
+}
+
+uint8_t CPU6502::SEC(){
+    setFlag(C, true);
     return 0;
 }
 
