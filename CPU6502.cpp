@@ -134,6 +134,9 @@ CPU6502::CPU6502(){
 
     // CLD
     lookup[0xD8] = { "CLD", &CPU6502::CLD, &CPU6502::IMP, 2 };
+
+    // SED
+    lookup[0xF8] = { "SED", &CPU6502::SED, &CPU6502::IMP, 2 };
 }
 
 CPU6502::~CPU6502(){
@@ -580,6 +583,11 @@ uint8_t CPU6502::CLV(){
 
 uint8_t CPU6502::CLD(){
     setFlag(D, false);
+    return 0;
+}
+
+uint8_t CPU6502::SED(){
+    setFlag(D, true);
     return 0;
 }
 
