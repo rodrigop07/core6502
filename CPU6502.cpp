@@ -122,6 +122,9 @@ CPU6502::CPU6502(){
 
     // SEC
     lookup[0x38] = { "SEC", &CPU6502::SEC, &CPU6502::IMP, 2 };
+
+    // CLI
+    lookup[0x58] = { "CLI", &CPU6502::CLI, &CPU6502::IMP, 2 };
 }
 
 CPU6502::~CPU6502(){
@@ -549,6 +552,11 @@ uint8_t CPU6502::CLC(){
 
 uint8_t CPU6502::SEC(){
     setFlag(C, true);
+    return 0;
+}
+
+uint8_t CPU6502::CLI(){
+    setFlag(I, false);
     return 0;
 }
 

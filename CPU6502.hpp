@@ -64,6 +64,7 @@ private:
     uint8_t BVS();
     uint8_t CLC();
     uint8_t SEC();
+    uint8_t CLI();
     uint8_t XXX();
 
 public:
