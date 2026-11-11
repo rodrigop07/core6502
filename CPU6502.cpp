@@ -128,6 +128,9 @@ CPU6502::CPU6502(){
 
     // SEI
     lookup[0x78] = { "SEI", &CPU6502::SEI, &CPU6502::IMP, 2 };
+
+    // CLV
+    lookup[0xB8] = { "CLV", &CPU6502::CLV, &CPU6502::IMP, 2 };
 }
 
 CPU6502::~CPU6502(){
@@ -566,6 +569,10 @@ uint8_t CPU6502::CLI(){
 uint8_t CPU6502::SEI(){
     setFlag(I, true);
     return 0;
+}
+
+uint8_t CPU6502::CLV(){
+    setFlag(V, false);
 }
 
 uint8_t CPU6502::XXX(){

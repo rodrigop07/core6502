@@ -66,6 +66,7 @@ private:
     uint8_t SEC();
     uint8_t CLI();
     uint8_t SEI();
+    uint8_t CLV();
     uint8_t XXX();
 
 public:
