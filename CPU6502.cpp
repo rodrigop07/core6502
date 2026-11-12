@@ -137,6 +137,16 @@ CPU6502::CPU6502(){
 
     // SED
     lookup[0xF8] = { "SED", &CPU6502::SED, &CPU6502::IMP, 2 };
+
+    // ADC
+    lookup[0x69] = { "ADC", &CPU6502::ADC, &CPU6502::IMM, 2 };
+    lookup[0x65] = { "ADC", &CPU6502::ADC, &CPU6502::ZP0, 3 };
+    lookup[0x75] = { "ADC", &CPU6502::ADC, &CPU6502::ZPX, 4 };
+    lookup[0x6D] = { "ADC", &CPU6502::ADC, &CPU6502::ABS, 4 };
+    lookup[0x7D] = { "ADC", &CPU6502::ADC, &CPU6502::ABX, 4 };
+    lookup[0x79] = { "ADC", &CPU6502::ADC, &CPU6502::ABY, 4 };
+    lookup[0x61] = { "ADC", &CPU6502::ADC, &CPU6502::IZX, 6 };
+    lookup[0x71] = { "ADC", &CPU6502::ADC, &CPU6502::IZY, 5 };
 }
 
 CPU6502::~CPU6502(){
@@ -579,6 +589,7 @@ uint8_t CPU6502::SEI(){
 
 uint8_t CPU6502::CLV(){
     setFlag(V, false);
+    return 0;
 }
 
 uint8_t CPU6502::CLD(){
@@ -589,6 +600,48 @@ uint8_t CPU6502::CLD(){
 uint8_t CPU6502::SED(){
     setFlag(D, true);
     return 0;
+}
+
+uint8_t CPU6502::ADC(){
+    fetch();
+
+    if(getFlag(D)){
+        // modo BCD
+        uint8_t c = getFlag(C);
+        uint16_t bin = (uint16_t)a + (uint16_t)fetched + (uint16_t)c;
+        uint16_t al = (a & 0x0F) + (fetched & 0x0F) + c;
+        uint16_t ah = (a & 0xF0) + (fetched & 0xF0);
+
+        setFlag(Z, (bin & 0xFF) == 0);
+
+        // ajuste no nibble inferior
+        if(al > 9){
+            al += 6;
+            ah += 0x10;
+        }
+
+        setFlag(V, (~((uint16_t)a ^ (uint16_t)fetched) & ((uint16_t)a ^ ah)) & 0x80);
+
+        // ajuste no nibble superior
+        if(ah > 0x90){
+            ah += 0x10;
+        }
+
+        setFlag(C, ah > 0xFF);
+        setFlag(N, ah & 0x80);
+
+        a = (ah & 0xF0) | (al & 0x0F);
+    }else{
+        // modo binário padrão
+        uint16_t temp = (uint16_t)a + (uint16_t)fetched + (uint16_t)getFlag(C);
+        setFlag(C, temp > 255);
+        setFlag(Z, (temp & 0x00FF) == 0);
+        setFlag(V, (~((uint16_t)a ^ (uint16_t)fetched) & ((uint16_t)a ^temp)) & 0x0080);
+        setFlag(N, temp & 0x80);
+        a = temp & 0x00FF;
+    }
+
+    return 1;
 }
 
 uint8_t CPU6502::XXX(){
