@@ -157,6 +157,16 @@ CPU6502::CPU6502(){
     lookup[0xF9] = { "SBC", &CPU6502::SBC, &CPU6502::ABY, 4 };
     lookup[0xE1] = { "SBC", &CPU6502::SBC, &CPU6502::IZX, 6 };
     lookup[0xF1] = { "SBC", &CPU6502::SBC, &CPU6502::IZY, 5 };
+
+    // AND
+    lookup[0x29] = { "AND", &CPU6502::AND, &CPU6502::IMM, 2 };
+    lookup[0x25] = { "AND", &CPU6502::AND, &CPU6502::ZP0, 3 };
+    lookup[0x35] = { "AND", &CPU6502::AND, &CPU6502::ZPX, 4 };
+    lookup[0x2D] = { "AND", &CPU6502::AND, &CPU6502::ABS, 4 };
+    lookup[0x3D] = { "AND", &CPU6502::AND, &CPU6502::ABX, 4 };
+    lookup[0x39] = { "AND", &CPU6502::AND, &CPU6502::ABY, 4 };
+    lookup[0x21] = { "AND", &CPU6502::AND, &CPU6502::IZX, 6 };
+    lookup[0x31] = { "AND", &CPU6502::AND, &CPU6502::IZY, 5 };
 }
 
 CPU6502::~CPU6502(){
@@ -690,6 +700,14 @@ uint8_t CPU6502::SBC(){
         a = temp & 0x00FF;
     }
 
+    return 1;
+}
+
+uint8_t CPU6502::AND(){
+    fetch();
+    a = a & fetched;
+    setFlag(Z, a == 0x00);
+    setFlag(N, a & 0x80);
     return 1;
 }
 
