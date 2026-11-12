@@ -147,6 +147,16 @@ CPU6502::CPU6502(){
     lookup[0x79] = { "ADC", &CPU6502::ADC, &CPU6502::ABY, 4 };
     lookup[0x61] = { "ADC", &CPU6502::ADC, &CPU6502::IZX, 6 };
     lookup[0x71] = { "ADC", &CPU6502::ADC, &CPU6502::IZY, 5 };
+
+    // SBC
+    lookup[0xE9] = { "SBC", &CPU6502::SBC, &CPU6502::IMM, 2 };
+    lookup[0xE5] = { "SBC", &CPU6502::SBC, &CPU6502::ZP0, 3 };
+    lookup[0xF5] = { "SBC", &CPU6502::SBC, &CPU6502::ZPX, 4 };
+    lookup[0xED] = { "SBC", &CPU6502::SBC, &CPU6502::ABS, 4 };
+    lookup[0xFD] = { "SBC", &CPU6502::SBC, &CPU6502::ABX, 4 };
+    lookup[0xF9] = { "SBC", &CPU6502::SBC, &CPU6502::ABY, 4 };
+    lookup[0xE1] = { "SBC", &CPU6502::SBC, &CPU6502::IZX, 6 };
+    lookup[0xF1] = { "SBC", &CPU6502::SBC, &CPU6502::IZY, 5 };
 }
 
 CPU6502::~CPU6502(){
@@ -624,7 +634,7 @@ uint8_t CPU6502::ADC(){
 
         // ajuste no nibble superior
         if(ah > 0x90){
-            ah += 0x10;
+            ah += 0x60;
         }
 
         setFlag(C, ah > 0xFF);
@@ -638,6 +648,45 @@ uint8_t CPU6502::ADC(){
         setFlag(Z, (temp & 0x00FF) == 0);
         setFlag(V, (~((uint16_t)a ^ (uint16_t)fetched) & ((uint16_t)a ^temp)) & 0x0080);
         setFlag(N, temp & 0x80);
+        a = temp & 0x00FF;
+    }
+
+    return 1;
+}
+
+uint8_t CPU6502::SBC(){
+    fetch();
+
+    if(getFlag(D)){
+        // modo BCD
+        uint8_t c = getFlag(C);
+        uint16_t bin = (uint16_t)a - (uint16_t)fetched - (1 - c);
+        uint16_t al = (a & 0x0F) - (fetched & 0x0F) - (1 - c);
+        uint16_t ah = (a & 0xF0) - (fetched & 0xF0);
+
+        setFlag(C, bin < 0x100);
+        setFlag(Z, (bin & 0xFF) == 0);
+        setFlag(V, (((uint16_t)a ^ (uint16_t)fetched) & ((uint16_t)a ^ bin)) & 0x80);
+        setFlag(N, bin & 0x80);
+
+        if(al & 0x10){
+            al -= 6;
+            ah -= 0x10;
+        }
+
+        if(ah & 0x100){
+            ah -= 0x60;
+        }
+
+        a = (ah & 0xF0) | (al & 0x0F);
+    }else{
+        // modo binário
+        uint16_t value = ((uint16_t)fetched) ^ 0x00FF;
+        uint16_t temp = (uint16_t)a + value + (uint16_t)getFlag(C);
+        setFlag(C, temp & 0xFF00);
+        setFlag(Z, (temp & 0x00FF) == 0);
+        setFlag(V, (temp ^ (uint16_t)a) & (temp ^ value) & 0x0080);
+        setFlag(N, temp & 0x0080);
         a = temp & 0x00FF;
     }
 

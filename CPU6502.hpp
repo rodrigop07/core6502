@@ -70,6 +70,7 @@ private:
     uint8_t CLD();
     uint8_t SED();
     uint8_t ADC();
+    uint8_t SBC();
     uint8_t XXX();
 
 public:
