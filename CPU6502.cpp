@@ -177,6 +177,16 @@ CPU6502::CPU6502(){
     lookup[0x19] = { "ORA", &CPU6502::ORA, &CPU6502::ABY, 4 };
     lookup[0x01] = { "ORA", &CPU6502::ORA, &CPU6502::IZX, 6 };
     lookup[0x11] = { "ORA", &CPU6502::ORA, &CPU6502::IZY, 5 };
+
+    // EOR
+    lookup[0x49] = { "EOR", &CPU6502::EOR, &CPU6502::IMM, 2 };
+    lookup[0x45] = { "EOR", &CPU6502::EOR, &CPU6502::ZP0, 3 };
+    lookup[0x55] = { "EOR", &CPU6502::EOR, &CPU6502::ZPX, 4 };
+    lookup[0x4D] = { "EOR", &CPU6502::EOR, &CPU6502::ABS, 4 };
+    lookup[0x5D] = { "EOR", &CPU6502::EOR, &CPU6502::ABX, 4 };
+    lookup[0x59] = { "EOR", &CPU6502::EOR, &CPU6502::ABY, 4 };
+    lookup[0x41] = { "EOR", &CPU6502::EOR, &CPU6502::IZX, 6 };
+    lookup[0x51] = { "EOR", &CPU6502::EOR, &CPU6502::IZY, 5 };
 }
 
 CPU6502::~CPU6502(){
@@ -724,6 +734,14 @@ uint8_t CPU6502::AND(){
 uint8_t CPU6502::ORA(){
     fetch();
     a = a | fetched;
+    setFlag(Z, a == 0x00);
+    setFlag(N, a & 0x80);
+    return 1;
+}
+
+uint8_t CPU6502::EOR(){
+    fetch();
+    a = a ^ fetched;
     setFlag(Z, a == 0x00);
     setFlag(N, a & 0x80);
     return 1;
