@@ -167,6 +167,16 @@ CPU6502::CPU6502(){
     lookup[0x39] = { "AND", &CPU6502::AND, &CPU6502::ABY, 4 };
     lookup[0x21] = { "AND", &CPU6502::AND, &CPU6502::IZX, 6 };
     lookup[0x31] = { "AND", &CPU6502::AND, &CPU6502::IZY, 5 };
+
+    // ORA
+    lookup[0x09] = { "ORA", &CPU6502::ORA, &CPU6502::IMM, 2 };
+    lookup[0x05] = { "ORA", &CPU6502::ORA, &CPU6502::ZP0, 3 };
+    lookup[0x15] = { "ORA", &CPU6502::ORA, &CPU6502::ZPX, 4 };
+    lookup[0x0D] = { "ORA", &CPU6502::ORA, &CPU6502::ABS, 4 };
+    lookup[0x1D] = { "ORA", &CPU6502::ORA, &CPU6502::ABX, 4 };
+    lookup[0x19] = { "ORA", &CPU6502::ORA, &CPU6502::ABY, 4 };
+    lookup[0x01] = { "ORA", &CPU6502::ORA, &CPU6502::IZX, 6 };
+    lookup[0x11] = { "ORA", &CPU6502::ORA, &CPU6502::IZY, 5 };
 }
 
 CPU6502::~CPU6502(){
@@ -706,6 +716,14 @@ uint8_t CPU6502::SBC(){
 uint8_t CPU6502::AND(){
     fetch();
     a = a & fetched;
+    setFlag(Z, a == 0x00);
+    setFlag(N, a & 0x80);
+    return 1;
+}
+
+uint8_t CPU6502::ORA(){
+    fetch();
+    a = a | fetched;
     setFlag(Z, a == 0x00);
     setFlag(N, a & 0x80);
     return 1;
