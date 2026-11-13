@@ -187,6 +187,10 @@ CPU6502::CPU6502(){
     lookup[0x59] = { "EOR", &CPU6502::EOR, &CPU6502::ABY, 4 };
     lookup[0x41] = { "EOR", &CPU6502::EOR, &CPU6502::IZX, 6 };
     lookup[0x51] = { "EOR", &CPU6502::EOR, &CPU6502::IZY, 5 };
+
+    // BIT
+    lookup[0x24] = { "BIT", &CPU6502::BIT, &CPU6502::ZP0, 3 };
+    lookup[0x2C] = { "BIT", &CPU6502::BIT, &CPU6502::ABS, 4 };
 }
 
 CPU6502::~CPU6502(){
@@ -745,6 +749,15 @@ uint8_t CPU6502::EOR(){
     setFlag(Z, a == 0x00);
     setFlag(N, a & 0x80);
     return 1;
+}
+
+uint8_t CPU6502::BIT(){
+    fetch();
+    uint16_t temp = a & fetched;
+    setFlag(Z, (temp & 0x00FF) == 0x00);
+    setFlag(N, fetched & (1 << 7));
+    setFlag(V, fetched & (1 << 6));
+    return 0;
 }
 
 uint8_t CPU6502::XXX(){
