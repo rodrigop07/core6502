@@ -76,6 +76,7 @@ private:
     uint8_t EOR();
     uint8_t BIT();
     uint8_t CMP();
+    uint8_t CPX();
     uint8_t XXX();
 
 public:
