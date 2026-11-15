@@ -211,6 +211,12 @@ CPU6502::CPU6502(){
     lookup[0xC0] = { "CPY", &CPU6502::CPY, &CPU6502::IMM, 2 };
     lookup[0xC4] = { "CPY", &CPU6502::CPY, &CPU6502::ZP0, 3 };
     lookup[0xCC] = { "CPY", &CPU6502::CPY, &CPU6502::ABS, 4 };
+
+    // INC
+    lookup[0xE6] = { "INC", &CPU6502::INC, &CPU6502::ZP0, 5 };
+    lookup[0xF6] = { "INC", &CPU6502::INC, &CPU6502::ZPX, 6 };
+    lookup[0xEE] = { "INC", &CPU6502::INC, &CPU6502::ABS, 6 };
+    lookup[0xFE] = { "INC", &CPU6502::INC, &CPU6502::ABX, 7 };
 }
 
 CPU6502::~CPU6502(){
@@ -804,6 +810,15 @@ uint8_t CPU6502::CPY(){
     setFlag(C, y >= fetched);
     setFlag(Z, (temp & 0x00FF) == 0x0000);
     setFlag(N, temp & 0x0080);
+    return 0;
+}
+
+uint8_t CPU6502::INC(){
+    fetch();
+    uint8_t temp = fetched + 1;
+    write(addr_abs, temp);
+    setFlag(Z, temp == 0x00);
+    setFlag(N, temp & 0x80);
     return 0;
 }
 
