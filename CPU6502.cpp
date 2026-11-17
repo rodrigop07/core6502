@@ -223,6 +223,13 @@ CPU6502::CPU6502(){
     lookup[0xD6] = { "DEC", &CPU6502::DEC, &CPU6502::ZPX, 6 };
     lookup[0xCE] = { "DEC", &CPU6502::DEC, &CPU6502::ABS, 6 };
     lookup[0xDE] = { "DEC", &CPU6502::DEC, &CPU6502::ABX, 7 };
+
+    // ASL
+    lookup[0x0A] = { "ASL", &CPU6502::ASL, &CPU6502::IMP, 2 };
+    lookup[0x06] = { "ASL", &CPU6502::ASL, &CPU6502::ZP0, 5 };
+    lookup[0x16] = { "ASL", &CPU6502::ASL, &CPU6502::ZPX, 6 };
+    lookup[0x0E] = { "ASL", &CPU6502::ASL, &CPU6502::ABS, 6 };
+    lookup[0x1E] = { "ASL", &CPU6502::ASL, &CPU6502::ABX, 7 };
 }
 
 CPU6502::~CPU6502(){
@@ -834,6 +841,22 @@ uint8_t CPU6502::DEC(){
     write(addr_abs, temp);
     setFlag(Z, temp == 0x00);
     setFlag(N, temp & 0x80);
+    return 0;
+}
+
+uint8_t CPU6502::ASL(){
+    fetch();
+    uint16_t temp = (uint16_t)fetched << 1;
+    setFlag(C, (temp & 0xFF00) > 0);
+    setFlag(Z, (temp & 0x00FF) == 0x00);
+    setFlag(N, temp & 0x80);
+
+    if(lookup[opcode].addrmode == &CPU6502::IMP){
+        a = temp & 0x00FF;
+    }else{
+        write(addr_abs, temp & 0x00FF);
+    }
+
     return 0;
 }
 

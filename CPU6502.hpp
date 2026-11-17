@@ -80,6 +80,7 @@ private:
     uint8_t CPY();
     uint8_t INC();
     uint8_t DEC();
+    uint8_t ASL();
     uint8_t XXX();
 
 public:
