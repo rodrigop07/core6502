@@ -244,6 +244,13 @@ CPU6502::CPU6502(){
     lookup[0x36] = { "ROL", &CPU6502::ROL, &CPU6502::ZPX, 6 };
     lookup[0x2E] = { "ROL", &CPU6502::ROL, &CPU6502::ABS, 6 };
     lookup[0x3E] = { "ROL", &CPU6502::ROL, &CPU6502::ABX, 7 };
+
+    // ROR
+    lookup[0x6A] = { "ROR", &CPU6502::ROR, &CPU6502::IMP, 2 };
+    lookup[0x66] = { "ROR", &CPU6502::ROR, &CPU6502::ZP0, 5 };
+    lookup[0x76] = { "ROR", &CPU6502::ROR, &CPU6502::ZPX, 6 };
+    lookup[0x6E] = { "ROR", &CPU6502::ROR, &CPU6502::ABS, 6 };
+    lookup[0x7E] = { "ROR", &CPU6502::ROR, &CPU6502::ABX, 7 };
 }
 
 CPU6502::~CPU6502(){
@@ -894,6 +901,22 @@ uint8_t CPU6502::ROL(){
     fetch();
     uint16_t temp = (uint16_t)(fetched << 1) | getFlag(C);
     setFlag(C, temp & 0x00FF);
+    setFlag(Z, (temp & 0x00FF) == 0x00);
+    setFlag(N, temp & 0x0080);
+
+    if(lookup[opcode].addrmode == &CPU6502::IMP){
+        a = temp & 0x00FF;
+    }else{
+        write(addr_abs, temp & 0x00FF);
+    }
+
+    return 0;
+}
+
+uint8_t CPU6502::ROR(){
+    fetch();
+    uint16_t temp = (uint16_t)(getFlag(C) << 7) | (fetched >> 1);
+    setFlag(C, fetched & 0x01);
     setFlag(Z, (temp & 0x00FF) == 0x00);
     setFlag(N, temp & 0x0080);
 

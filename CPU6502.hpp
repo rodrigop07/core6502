@@ -83,6 +83,7 @@ private:
     uint8_t ASL();
     uint8_t LSR();
     uint8_t ROL();
+    uint8_t ROR();
     uint8_t XXX();
 
 public:
