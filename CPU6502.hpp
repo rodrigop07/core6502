@@ -81,6 +81,7 @@ private:
     uint8_t INC();
     uint8_t DEC();
     uint8_t ASL();
+    uint8_t LSR();
     uint8_t XXX();
 
 public:

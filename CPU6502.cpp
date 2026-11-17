@@ -230,6 +230,13 @@ CPU6502::CPU6502(){
     lookup[0x16] = { "ASL", &CPU6502::ASL, &CPU6502::ZPX, 6 };
     lookup[0x0E] = { "ASL", &CPU6502::ASL, &CPU6502::ABS, 6 };
     lookup[0x1E] = { "ASL", &CPU6502::ASL, &CPU6502::ABX, 7 };
+
+    // LSR
+    lookup[0x4A] = { "LSR", &CPU6502::LSR, &CPU6502::IMP, 2 };
+    lookup[0x46] = { "LSR", &CPU6502::LSR, &CPU6502::ZP0, 5 };
+    lookup[0x56] = { "LSR", &CPU6502::LSR, &CPU6502::ZPX, 6 };
+    lookup[0x4E] = { "LSR", &CPU6502::LSR, &CPU6502::ABS, 6 };
+    lookup[0x5E] = { "LSR", &CPU6502::LSR, &CPU6502::ABX, 7 };
 }
 
 CPU6502::~CPU6502(){
@@ -850,6 +857,22 @@ uint8_t CPU6502::ASL(){
     setFlag(C, (temp & 0xFF00) > 0);
     setFlag(Z, (temp & 0x00FF) == 0x00);
     setFlag(N, temp & 0x80);
+
+    if(lookup[opcode].addrmode == &CPU6502::IMP){
+        a = temp & 0x00FF;
+    }else{
+        write(addr_abs, temp & 0x00FF);
+    }
+
+    return 0;
+}
+
+uint8_t CPU6502::LSR(){
+    fetch();
+    setFlag(C, fetched & 0x0001);
+    uint16_t temp = fetched >> 1;
+    setFlag(Z, (temp & 0x00FF) == 0x00);
+    setFlag(N, temp & 0x0080);
 
     if(lookup[opcode].addrmode == &CPU6502::IMP){
         a = temp & 0x00FF;
