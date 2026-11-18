@@ -251,6 +251,9 @@ CPU6502::CPU6502(){
     lookup[0x76] = { "ROR", &CPU6502::ROR, &CPU6502::ZPX, 6 };
     lookup[0x6E] = { "ROR", &CPU6502::ROR, &CPU6502::ABS, 6 };
     lookup[0x7E] = { "ROR", &CPU6502::ROR, &CPU6502::ABX, 7 };
+
+    // PHA
+    lookup[0x48] = { "PHA", &CPU6502::PHA, &CPU6502::IMP, 3 };
 }
 
 CPU6502::~CPU6502(){
@@ -900,7 +903,7 @@ uint8_t CPU6502::LSR(){
 uint8_t CPU6502::ROL(){
     fetch();
     uint16_t temp = (uint16_t)(fetched << 1) | getFlag(C);
-    setFlag(C, temp & 0x00FF);
+    setFlag(C, temp & 0xFF00);
     setFlag(Z, (temp & 0x00FF) == 0x00);
     setFlag(N, temp & 0x0080);
 
@@ -926,6 +929,12 @@ uint8_t CPU6502::ROR(){
         write(addr_abs, temp & 0x00FF);
     }
 
+    return 0;
+}
+
+uint8_t CPU6502::PHA(){
+    write(0x0100 + stkp, a);
+    stkp--;
     return 0;
 }
 
