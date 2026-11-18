@@ -257,6 +257,9 @@ CPU6502::CPU6502(){
 
     // PLA
     lookup[0x68] = { "PLA", &CPU6502::PLA, &CPU6502::IMP, 4 };
+
+    // PHP
+    lookup[0x08] = { "PHP", &CPU6502::PHP, &CPU6502::IMP, 3 };
 }
 
 CPU6502::~CPU6502(){
@@ -946,6 +949,12 @@ uint8_t CPU6502::PLA(){
     a = read(0x0100 + stkp);
     setFlag(Z, a == 0x00);
     setFlag(N, a & 0x80);
+    return 0;
+}
+
+uint8_t CPU6502::PHP(){
+    write(0x0100 + stkp, status | B | U);
+    stkp--;
     return 0;
 }
 
