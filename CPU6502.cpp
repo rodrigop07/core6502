@@ -254,6 +254,9 @@ CPU6502::CPU6502(){
 
     // PHA
     lookup[0x48] = { "PHA", &CPU6502::PHA, &CPU6502::IMP, 3 };
+
+    // PLA
+    lookup[0x68] = { "PLA", &CPU6502::PLA, &CPU6502::IMP, 4 };
 }
 
 CPU6502::~CPU6502(){
@@ -935,6 +938,14 @@ uint8_t CPU6502::ROR(){
 uint8_t CPU6502::PHA(){
     write(0x0100 + stkp, a);
     stkp--;
+    return 0;
+}
+
+uint8_t CPU6502::PLA(){
+    stkp++;
+    a = read(0x0100 + stkp);
+    setFlag(Z, a == 0x00);
+    setFlag(N, a & 0x80);
     return 0;
 }
 

@@ -85,6 +85,7 @@ private:
     uint8_t ROL();
     uint8_t ROR();
     uint8_t PHA();
+    uint8_t PLA();
     uint8_t XXX();
 
 public:
