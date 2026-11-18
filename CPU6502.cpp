@@ -260,6 +260,9 @@ CPU6502::CPU6502(){
 
     // PHP
     lookup[0x08] = { "PHP", &CPU6502::PHP, &CPU6502::IMP, 3 };
+
+    // PLP
+    lookup[0x28] = { "PLP", &CPU6502::PLP, &CPU6502::IMP, 4 };
 }
 
 CPU6502::~CPU6502(){
@@ -955,6 +958,14 @@ uint8_t CPU6502::PLA(){
 uint8_t CPU6502::PHP(){
     write(0x0100 + stkp, status | B | U);
     stkp--;
+    return 0;
+}
+
+uint8_t CPU6502::PLP(){
+    stkp++;
+    status = read(0x0100 + stkp);
+    setFlag(U, true);
+    setFlag(B, false);
     return 0;
 }
 

@@ -87,6 +87,7 @@ private:
     uint8_t PHA();
     uint8_t PLA();
     uint8_t PHP();
+    uint8_t PLP();
     uint8_t XXX();
 
 public:
