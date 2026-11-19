@@ -16,4 +16,8 @@ $(TARGET): $(OBJS)
 clean:
 	rm -f *.o $(TARGET)
 
+klaus: CPU6502.o Bus.o tests/test_klaus.o
+	$(CXX) $(CXXFLAGS) -o test_klaus $^
+	./test_klaus
+
 .PHONY: all clean
