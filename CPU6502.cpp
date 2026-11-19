@@ -270,6 +270,9 @@ CPU6502::CPU6502(){
 
     // JSR
     lookup[0x20] = { "JSR", &CPU6502::JSR, &CPU6502::ABS, 6 };
+
+    // RTS
+    lookup[0x60] = { "RTS", &CPU6502::RTS, &CPU6502::IMP, 6 };
 }
 
 CPU6502::~CPU6502(){
@@ -988,6 +991,15 @@ uint8_t CPU6502::JSR(){
     write(0x0100 + stkp, pc & 0x00FF);
     stkp--;
     pc = addr_abs;
+    return 0;
+}
+
+uint8_t CPU6502::RTS(){
+    stkp++;
+    uint16_t lo = read(0x0100 + stkp);
+    stkp++;
+    uint16_t hi = read(0x0100 + stkp);
+    pc = ((hi << 8) | lo) + 1;
     return 0;
 }
 

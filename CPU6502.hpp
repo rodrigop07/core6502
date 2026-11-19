@@ -90,6 +90,7 @@ private:
     uint8_t PLP();
     uint8_t JMP();
     uint8_t JSR();
+    uint8_t RTS();
     uint8_t XXX();
 
 public:
