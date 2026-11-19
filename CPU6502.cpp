@@ -263,6 +263,10 @@ CPU6502::CPU6502(){
 
     // PLP
     lookup[0x28] = { "PLP", &CPU6502::PLP, &CPU6502::IMP, 4 };
+
+    // JMP
+    lookup[0x4C] = { "JMP", &CPU6502::JMP, &CPU6502::ABS, 3 };
+    lookup[0x6C] = { "JMP", &CPU6502::JMP, &CPU6502::IND, 5 };
 }
 
 CPU6502::~CPU6502(){
@@ -966,6 +970,11 @@ uint8_t CPU6502::PLP(){
     status = read(0x0100 + stkp);
     setFlag(U, true);
     setFlag(B, false);
+    return 0;
+}
+
+uint8_t CPU6502::JMP(){
+    pc = addr_abs;
     return 0;
 }
 
