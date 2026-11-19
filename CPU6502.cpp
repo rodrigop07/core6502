@@ -273,6 +273,9 @@ CPU6502::CPU6502(){
 
     // RTS
     lookup[0x60] = { "RTS", &CPU6502::RTS, &CPU6502::IMP, 6 };
+
+    // BRK
+    lookup[0x00] = { "BRK", &CPU6502::BRK, &CPU6502::IMP, 7 };
 }
 
 CPU6502::~CPU6502(){
@@ -1000,6 +1003,30 @@ uint8_t CPU6502::RTS(){
     stkp++;
     uint16_t hi = read(0x0100 + stkp);
     pc = ((hi << 8) | lo) + 1;
+    return 0;
+}
+
+uint8_t CPU6502::BRK(){
+    pc++; // pula o byte de assinatura após o opcode BRK
+
+    // salva o PC na pilha
+    write(0x0100 + stkp, (pc >> 8) & 0x00FF);
+    stkp--;
+    write(0x0100 + stkp, pc & 0x00FF);
+    stkp--;
+
+    // salva status na pilha
+    write(0x0100 + stkp, status | B | U);
+    stkp--;
+
+    // desabilita novas interrupções mascaráveis durante o tratamento
+    setFlag(I, true);
+
+    // carrega o endereço do vetor do BRK ($FFFE/$FFFF)
+    uint16_t lo = read(0xFFFE);
+    uint16_t hi = read(0xFFFF);
+    pc = (hi << 8) | lo;
+
     return 0;
 }
 
