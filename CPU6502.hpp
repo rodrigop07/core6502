@@ -92,6 +92,7 @@ private:
     uint8_t JSR();
     uint8_t RTS();
     uint8_t BRK();
+    uint8_t RTI();
     uint8_t XXX();
 
 public:

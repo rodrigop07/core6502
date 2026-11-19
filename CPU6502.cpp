@@ -276,6 +276,9 @@ CPU6502::CPU6502(){
 
     // BRK
     lookup[0x00] = { "BRK", &CPU6502::BRK, &CPU6502::IMP, 7 };
+
+    // RTI
+    lookup[0x40] = { "RTI", &CPU6502::RTI, &CPU6502::IMP, 6 };
 }
 
 CPU6502::~CPU6502(){
@@ -1025,6 +1028,21 @@ uint8_t CPU6502::BRK(){
     // carrega o endereço do vetor do BRK ($FFFE/$FFFF)
     uint16_t lo = read(0xFFFE);
     uint16_t hi = read(0xFFFF);
+    pc = (hi << 8) | lo;
+
+    return 0;
+}
+
+uint8_t CPU6502::RTI(){
+    stkp++;
+    status = read(0x0100 + stkp);
+    setFlag(B, false);
+    setFlag(U, true);
+
+    stkp++;
+    uint16_t lo = read(0x0100 + stkp);
+    stkp++;
+    uint16_t hi = read(0x0100 + stkp);
     pc = (hi << 8) | lo;
 
     return 0;
