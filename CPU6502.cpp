@@ -267,6 +267,9 @@ CPU6502::CPU6502(){
     // JMP
     lookup[0x4C] = { "JMP", &CPU6502::JMP, &CPU6502::ABS, 3 };
     lookup[0x6C] = { "JMP", &CPU6502::JMP, &CPU6502::IND, 5 };
+
+    // JSR
+    lookup[0x20] = { "JSR", &CPU6502::JSR, &CPU6502::ABS, 6 };
 }
 
 CPU6502::~CPU6502(){
@@ -974,6 +977,16 @@ uint8_t CPU6502::PLP(){
 }
 
 uint8_t CPU6502::JMP(){
+    pc = addr_abs;
+    return 0;
+}
+
+uint8_t CPU6502::JSR(){
+    pc--;
+    write(0x0100 + stkp, (pc >> 8) & 0x00FF);
+    stkp--;
+    write(0x0100 + stkp, pc & 0x00FF);
+    stkp--;
     pc = addr_abs;
     return 0;
 }
