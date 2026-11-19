@@ -1048,6 +1048,45 @@ uint8_t CPU6502::RTI(){
     return 0;
 }
 
+void CPU6502::irq(){
+    if(getFlag(I) == 0){
+        write(0x0100 + stkp, (pc >> 8) & 0x00FF);
+        stkp--;
+        write(0x0100 + stkp, pc & 0x00FF);
+        stkp--;
+
+        write(0x0100 + stkp, (status & ~B) | U);
+        stkp--;
+
+        setFlag(I, true);
+
+        uint16_t lo = read(0xFFFE);
+        uint16_t hi = read(0xFFFF);
+        pc = (hi << 8) | lo;
+
+        cycles = 7;
+    }
+}
+
+void CPU6502::nmi(){
+    write(0x0100 + stkp, (pc >> 8) & 0x00FF);
+    stkp--;
+    write(0x0100 + stkp, pc & 0x00FF);
+    stkp--;
+
+    write(0x0100 + stkp, (status & ~B) | U);
+    stkp--;
+
+    setFlag(I, true);
+
+    // lê o vetor de NMI ($FFFA/$FFFB)
+    uint16_t lo = read(0xFFFA);
+    uint16_t hi = read(0xFFFB);
+    pc = (hi << 8) | lo;
+
+    cycles = 7;
+}
+
 uint8_t CPU6502::XXX(){
     return 0;
 }

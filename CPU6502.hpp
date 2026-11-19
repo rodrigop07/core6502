@@ -122,6 +122,8 @@ public:
     void reset();
     void clock();
     bool complete() const {return cycles == 0;}
+    void irq();
+    void nmi();
 
     // modo implícito
     uint8_t IMP();
