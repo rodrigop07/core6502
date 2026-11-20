@@ -1,5 +1,5 @@
 #include "CPU6502.hpp"
-#include "Bus.hpp"
+#include "IBus.hpp"
 
 CPU6502::CPU6502(){
     // registrador Acumulador
@@ -318,7 +318,7 @@ void CPU6502::reset(){
     cycles = 8;
 }
 
-void CPU6502::connectBus(Bus *bus){
+void CPU6502::connectBus(IBus *bus){
     CPU6502::m_bus = bus;
 }
 

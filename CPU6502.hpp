@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <string>
 #include <vector>
+#include "IBus.hpp"
 
 // flags do registrador de status
 enum FLAGS6502{
@@ -16,11 +17,10 @@ enum FLAGS6502{
     N = (1 << 7)  // negative
 };
 
-class Bus;
 
 class CPU6502{
 private:
-    Bus *m_bus = nullptr;
+    IBus *m_bus = nullptr;
     uint8_t read(uint16_t addr);
     void write(uint16_t addr, uint8_t data);
 
@@ -117,7 +117,7 @@ public:
     uint8_t getFlag(FLAGS6502 f) const;
     void setFlag(FLAGS6502 f, bool v);
 
-    void connectBus(Bus *bus);
+    void connectBus(IBus *bus);
 
     void reset();
     void clock();
