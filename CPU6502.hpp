@@ -114,6 +114,9 @@ public:
     // registrador de status
     uint8_t status = 0x00;
 
+    // flag para habilitar/desabilitar o modo BCD
+    bool enableBCD = true;
+
     uint8_t getFlag(FLAGS6502 f) const;
     void setFlag(FLAGS6502 f, bool v);
 
@@ -158,5 +161,4 @@ public:
     };
 
     std::vector<INSTRUCTION> lookup;
-
 };

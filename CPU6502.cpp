@@ -2,19 +2,6 @@
 #include "IBus.hpp"
 
 CPU6502::CPU6502(){
-    // registrador Acumulador
-    uint8_t a = 0x00;
-    // registrador de índice x
-    uint8_t x = 0x00;
-    // registrador de índice y
-    uint8_t y = 0x00;
-    // ponteiro da pilha
-    uint8_t stkp = 0xFD;
-    // program counter
-    uint16_t pc = 0x0000;
-    // registrador de status
-    uint8_t status = 0x00;
-
     lookup.resize(256, { "???", &CPU6502::XXX, &CPU6502::IMP, 2 });
 
     // NOP
@@ -737,7 +724,7 @@ uint8_t CPU6502::SED(){
 uint8_t CPU6502::ADC(){
     fetch();
 
-    if(getFlag(D)){
+    if(enableBCD && getFlag(D)){
         // modo BCD
         uint8_t c = getFlag(C);
         uint16_t bin = (uint16_t)a + (uint16_t)fetched + (uint16_t)c;
@@ -779,7 +766,7 @@ uint8_t CPU6502::ADC(){
 uint8_t CPU6502::SBC(){
     fetch();
 
-    if(getFlag(D)){
+    if(enableBCD &&& getFlag(D)){
         // modo BCD
         uint8_t c = getFlag(C);
         uint16_t bin = (uint16_t)a - (uint16_t)fetched - (1 - c);
