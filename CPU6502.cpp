@@ -766,7 +766,7 @@ uint8_t CPU6502::ADC(){
 uint8_t CPU6502::SBC(){
     fetch();
 
-    if(enableBCD &&& getFlag(D)){
+    if(enableBCD && getFlag(D)){
         // modo BCD
         uint8_t c = getFlag(C);
         uint16_t bin = (uint16_t)a - (uint16_t)fetched - (1 - c);

@@ -15,10 +15,14 @@ $(TARGET): $(OBJS)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 clean:
-	rm -f *.o tests/*.o $(TARGET) test_klaus
+	rm -f *.o tests/*.o $(TARGET) test_klaus test_interrupts
 
 klaus: CPU6502.o Bus.o tests/test_klaus.o
 	$(CXX) $(CXXFLAGS) -o test_klaus $^
 	./test_klaus
+
+test_int: CPU6502.o Bus.o tests/test_interrupts.o
+	$(CXX) $(CXXFLAGS) -o test_interrupts $^
+	./test_interrupts
 
 .PHONY: all clean
