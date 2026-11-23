@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <string>
 #include <vector>
+#include <map>
 #include "IBus.hpp"
 
 // flags do registrador de status
@@ -127,6 +128,8 @@ public:
     bool complete() const {return cycles == 0;}
     void irq();
     void nmi();
+
+    std::map<uint16_t, std::string> disassemble(uint16_t nStart, uint16_t nStop);
 
     // modo implícito
     uint8_t IMP();

@@ -1,3 +1,5 @@
+#include <sstream>
+#include <iomanip>
 #include "CPU6502.hpp"
 #include "IBus.hpp"
 
@@ -340,6 +342,72 @@ void CPU6502::clock(){
     }
 
     cycles--;
+}
+
+std::map<uint16_t, std::string> CPU6502::disassemble(uint16_t nStart, uint16_t nStop){
+    uint32_t addr = nStart;
+    std::map<uint16_t, std::string> mapLines;
+
+    // função lambda para formatar números em hexadecimal com 0s a esquerda
+    auto hex = [](uint32_t n, uint32_t digits){
+        std::stringstream ss;
+        ss << std::hex << std::uppercase << std::setw(digits) << std::setfill('0') << n;
+        return ss.str();
+    };
+
+    while(addr <= (uint32_t)nStop){
+        uint16_t line_addr = addr;
+        std::string sInst = "$" + hex(addr, 4) + ": ";
+
+        uint8_t op = m_bus->cpuRead(addr++, true);
+        sInst += lookup[op].name + " ";
+
+        if(lookup[op].addrmode == &CPU6502::IMP){
+            sInst += "{IMP}";
+        }else if(lookup[op].addrmode == &CPU6502::IMM){
+            uint8_t value = m_bus->cpuRead(addr++, true);
+            sInst += "#$" + hex(value, 2) + " {IMM}";
+        }else if(lookup[op].addrmode == &CPU6502::ZP0){
+            uint8_t lo = m_bus->cpuRead(addr++, true);
+            sInst += "$" + hex(lo, 2) + " {ZP0}";
+        }else if(lookup[op].addrmode == &CPU6502::ZPX){
+            uint8_t lo = m_bus->cpuRead(addr++, true);
+            sInst += "$" + hex(lo, 2) + ", X {ZPX}";
+        }else if(lookup[op].addrmode == &CPU6502::ZPY){
+            uint8_t lo = m_bus->cpuRead(addr++, true);
+            sInst += "$" + hex(lo, 2) + ", Y {ZPY}";
+        }else if(lookup[op].addrmode == &CPU6502::IZX){
+            uint8_t lo = m_bus->cpuRead(addr++, true);
+            sInst += "($" + hex(lo, 2) + ", X) {IZX}";
+        }else if(lookup[op].addrmode == &CPU6502::IZY){
+            uint8_t lo = m_bus->cpuRead(addr++, true);
+            sInst += "($" + hex(lo, 2) + "), Y {IZY}";
+        }else if(lookup[op].addrmode == &CPU6502::ABS){
+            uint8_t lo = m_bus->cpuRead(addr++, true);
+            uint8_t hi = m_bus->cpuRead(addr++, true);
+            sInst += "$" + hex((hi << 8) | lo, 4) + " {ABS}";
+        }else if(lookup[op].addrmode == &CPU6502::ABX){
+            uint16_t lo = m_bus->cpuRead(addr++, true);
+            uint16_t hi = m_bus->cpuRead(addr++, true);
+            sInst += "$" + hex((hi << 8) | lo, 4) + ", X {ABX}";
+        }else if(lookup[op].addrmode == &CPU6502::ABY){
+            uint16_t lo = m_bus->cpuRead(addr++, true);
+            uint16_t hi = m_bus->cpuRead(addr++, true);
+            sInst += "$" + hex((hi << 8) | lo, 4) + ", Y {ABY}";
+        }else if(lookup[op].addrmode == &CPU6502::IND){
+            uint16_t lo = m_bus->cpuRead(addr++, true);
+            uint16_t hi = m_bus->cpuRead(addr++, true);
+            sInst += "($" + hex((hi << 8) | lo, 4) + ") {IND}";
+        }else if(lookup[op].addrmode == &CPU6502::REL){
+            uint16_t value = m_bus->cpuRead(addr++, true);
+            uint16_t target = addr+ (int8_t)value;
+            sInst += "$" + hex(value, 2) + " [$" + hex(target, 4) + "] {REL}";
+        }
+
+        mapLines[line_addr] = sInst;
+    }
+
+    return mapLines;
 }
 
 // modos de enderaçamento do 6502
