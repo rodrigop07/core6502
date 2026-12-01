@@ -41,6 +41,6 @@ test_int: $(BUILD_DIR)/CPU6502.o $(BUILD_DIR)/Bus.o $(BUILD_DIR)/test_interrupts
 test: klaus test_int
 
 clean:
-	rm -f $(BUILD_DIR)
+	rm -rf $(BUILD_DIR)
 
 .PHONY: all lib klaus test_int test clean
