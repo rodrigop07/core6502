@@ -71,3 +71,7 @@ Testing/
 # compilation files
 m6502_emu
 m6502_emu.exe
+test_klaus
+test_klaus.exe
+test_interrupts
+test_interrupts.exe
